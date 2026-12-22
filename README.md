@@ -84,7 +84,8 @@ docs/              API contract, roadmap, component status
 
 ## Status
 
-The project currently runs locally only. See [`docs/roadmap.md`](docs/roadmap.md) for the plan
+Development is local; the Storybook is published to GitHub Pages from `main`. There is no package or
+registry yet. See [`docs/roadmap.md`](docs/roadmap.md) for the plan
 and [`docs/component-status.md`](docs/component-status.md) for the state of each component.
 Contributors and Claude Code follow the working agreements in [`CLAUDE.md`](CLAUDE.md).
 
