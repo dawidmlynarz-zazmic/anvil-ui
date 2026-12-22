@@ -40,6 +40,16 @@ const PAUSED: TimelineStep[] = RUNNING.map((s) =>
       }
     : s,
 )
+const FAILED: TimelineStep[] = RUNNING.map((s) =>
+  s.id === '3'
+    ? {
+        ...s,
+        status: 'failed',
+        detail: '2 of 8 sources are behind a paywall · the other 6 are read',
+        duration: '1m 40s',
+      }
+    : s,
+)
 const COMPLETE: TimelineStep[] = [
   RUNNING[0],
   RUNNING[1],
@@ -103,6 +113,7 @@ const meta = preview.meta({
         'Step titles match the plan. Detail says what is happening or the result (“Reading 3 of 8 sources”).',
         'The summary gives the counts people care about (“Step 3 of 5 · 27 sources read · 8 findings”).',
         'A paused note reassures (“Nothing is lost; resume any time”).',
+        'Failed: the note says which step failed, why, and what is kept (“Steps 1–2 are kept”); the failed step’s detail says what it managed. Retry step, Skip step and Wrap up now are the three ways on.',
       ],
       a11y: [
         'The steps are an ordered list; each step’s state is also in its text or glyph name, and the header Badge says the run state in words.',
@@ -112,7 +123,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Live step-by-step execution (`@/components/agent/progress-timeline`, on Task Card + Timeline): `status` running · paused · complete, `progress`, `summary`, `pausedNote`, `steps`, and the footer callbacks.',
+          'Live step-by-step execution (`@/components/agent/progress-timeline`, on Task Card + Timeline): `status` running · paused · complete · failed (run recovery), `progress`, `summary`, `pausedNote`, `failedNote`, `steps`, and the footer callbacks.',
       },
     },
   },
@@ -124,6 +135,7 @@ const meta = preview.meta({
     progress: 52,
     summary: 'Step 3 of 5 · 27 sources read · 8 findings',
     pausedNote: 'Paused by you at 14:09. Nothing is lost; resume any time.',
+    failedNote: 'Step 3 failed: 2 sources are behind a paywall. Steps 1–2 and their 8 findings are kept.',
     steps: RUNNING,
     reviewLabel: 'Review outline',
     onPause: fn(),
@@ -132,15 +144,18 @@ const meta = preview.meta({
     onWrapUp: fn(),
     onSummary: fn(),
     onReview: fn(),
+    onRetry: fn(),
+    onSkip: fn(),
   },
   argTypes: {
-    status: { control: 'inline-radio', options: ['running', 'paused', 'complete'] },
+    status: { control: 'inline-radio', options: ['running', 'paused', 'complete', 'failed'] },
     title: { control: 'text' },
     subtitle: { control: 'text' },
     badge: { control: 'text' },
     progress: { control: { type: 'range', min: 0, max: 100 } },
     summary: { control: 'text' },
     pausedNote: { control: 'text' },
+    failedNote: { control: 'text' },
     steps: { control: 'object' },
     reviewLabel: { control: 'text' },
     onPause: { control: false, table: { category: 'Events' } },
@@ -149,6 +164,8 @@ const meta = preview.meta({
     onWrapUp: { control: false, table: { category: 'Events' } },
     onSummary: { control: false, table: { category: 'Events' } },
     onReview: { control: false, table: { category: 'Events' } },
+    onRetry: { control: false, table: { category: 'Events' } },
+    onSkip: { control: false, table: { category: 'Events' } },
   },
 })
 
@@ -199,4 +216,26 @@ Complete.test('leads to the outcome', async ({ canvas, args }) => {
   await userEvent.click(canvas.getByRole('button', { name: 'Run summary' }))
   await expect(args.onReview).toHaveBeenCalledOnce()
   await expect(args.onSummary).toHaveBeenCalledOnce()
+})
+
+/** Run recovery (code ahead of Figma): a step failed; retry it, skip it, or wrap up with what is done. */
+export const Failed = meta.story({
+  args: {
+    status: 'failed',
+    title: 'Research stopped',
+    badge: 'Failed · 7m 03s',
+    progress: 48,
+    steps: FAILED,
+    summary: 'Stopped at step 3 of 5 · 29 sources read · 8 findings kept',
+  },
+})
+
+Failed.test('announces the failure and offers three ways on', async ({ canvas, args }) => {
+  await expect(canvas.getByRole('alert')).toHaveTextContent('Step 3 failed')
+  await userEvent.click(canvas.getByRole('button', { name: 'Retry step' }))
+  await userEvent.click(canvas.getByRole('button', { name: 'Skip step' }))
+  await userEvent.click(canvas.getByRole('button', { name: 'Wrap up now' }))
+  await expect(args.onRetry).toHaveBeenCalledOnce()
+  await expect(args.onSkip).toHaveBeenCalledOnce()
+  await expect(args.onWrapUp).toHaveBeenCalledOnce()
 })
