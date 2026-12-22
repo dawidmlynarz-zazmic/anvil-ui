@@ -65,7 +65,7 @@ and a Storybook build. CI builds and tests only.
 ## Live Storybook (GitHub Pages)
 
 `.github/workflows/pages.yml` builds Storybook (component docs and the Showroom) and publishes it to GitHub Pages
-on every push to `main`: https://dawidmlynarz-zazmic.github.io/anvil-ui/. The site is public. One-time setup:
+on every push to `main`: https://zazmicinc.github.io/anvil-ui/. The site is public. One-time setup:
 Settings → Pages → Source: **GitHub Actions**.
 
 ## Repository layout

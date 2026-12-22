@@ -38,7 +38,7 @@ import { catalog, type CatalogItem } from './catalog'
 import { ChatDemo } from './ChatDemo'
 
 const FIGMA_URL = 'https://www.figma.com/design/2170cRKZD9nhz325op4rL1/'
-const REPO_URL = 'https://github.com/dawidmlynarz-zazmic/anvil-ui'
+const REPO_URL = 'https://github.com/zazmicinc/anvil-ui'
 
 // ---------------------------------------------------------------------------------------------
 // Storybook index: which catalog items exist, and the path to open for each.
