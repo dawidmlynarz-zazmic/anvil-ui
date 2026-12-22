@@ -401,8 +401,9 @@ export const catalog: CatalogArea[] = [
     section: 'Agent Builder',
     id: 'builder-trust',
     name: 'Trust & handoff',
-    description: 'Saved preferences, identity checks and handing over to a person.',
+    description: 'Safety checks, saved preferences, identity checks and handing over to a person.',
     items: builder('Trust & handoff')(
+      'Guardrail Notice',
       'Preference Capture',
       'Identity Check',
       'Human Handoff',
