@@ -11,19 +11,20 @@ import { cn } from '@/lib/utils'
 // field (Input's tokens: --overlay-16 stroke; hover --overlay-24 + inset shadow; focus 1.5px
 // --border-action + focus ring; invalid 1.5px --danger), the control inside is borderless.
 // Figma's search has some hand-set colors on hidden layers (CLAUDE.md → known gaps); ignored.
+// `variant` composer (Figma Agent Builder › prompt input 10663:2292, used by Prompt Input): the
+// multi-row field around a textarea and its toolbar. --input stroke, radius xl, no hover; 1.5px
+// --border-action while anything inside has focus (focus-within: the buttons too). `size` default
+// stacks its parts (12px padding, 8px gap); sm is one row that wraps a full-width part (an
+// attachment tray) above it (6px padding, 6px gap in the row). Addons have no padding of their own.
 
 const inputGroupVariants = cva(
   [
-    'group/input-group relative flex w-full min-w-0 items-center gap-2 rounded-md bg-background outline-none',
-    'inset-ring inset-ring-overlay-16 transition-[color,box-shadow] duration-(--duration-fast) ease-out',
-    'hover:inset-ring-overlay-24 hover:inset-shadow-xs has-[>textarea]:h-auto',
+    'group/input-group relative flex w-full min-w-0 items-center gap-2 bg-background outline-none',
+    'inset-ring transition-[color,box-shadow] duration-(--duration-fast) ease-out has-[>textarea]:h-auto',
 
     // Variants based on alignment (shadcn).
     'has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:items-stretch has-[>[data-align=block-start]]:[&>input]:pb-3',
     'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:items-stretch has-[>[data-align=block-end]]:[&>input]:pt-3',
-
-    // Focus state.
-    'has-[[data-slot=input-group-control]:focus-visible]:inset-ring-(length:--stroke-focus) has-[[data-slot=input-group-control]:focus-visible]:inset-ring-border-action has-[[data-slot=input-group-control]:focus-visible]:focus-ring',
 
     // Error state.
     'has-[[data-slot][aria-invalid=true]]:inset-ring-(length:--stroke-focus) has-[[data-slot][aria-invalid=true]]:inset-ring-danger',
@@ -33,34 +34,52 @@ const inputGroupVariants = cva(
   ],
   {
     variants: {
+      variant: {
+        default: [
+          'rounded-md inset-ring-overlay-16 hover:inset-ring-overlay-24 hover:inset-shadow-xs',
+          // Focus state.
+          'has-[[data-slot=input-group-control]:focus-visible]:inset-ring-(length:--stroke-focus) has-[[data-slot=input-group-control]:focus-visible]:inset-ring-border-action has-[[data-slot=input-group-control]:focus-visible]:focus-ring',
+        ],
+        composer: [
+          'h-auto rounded-xl text-foreground inset-ring-input',
+          'focus-within:inset-ring-(length:--stroke-focus) focus-within:inset-ring-border-action',
+        ],
+      },
       size: {
         sm: 'h-8 px-2',
         default: 'h-10 px-3',
         lg: 'h-12 px-4',
       },
     },
-    defaultVariants: { size: 'default' },
+    compoundVariants: [
+      { variant: 'composer', size: 'sm', class: 'h-auto flex-wrap items-end gap-x-1.5 gap-y-2 p-1.5' },
+      { variant: 'composer', size: 'default', class: 'h-auto flex-col items-stretch p-3' },
+      { variant: 'composer', size: 'lg', class: 'h-auto flex-col items-stretch p-4' },
+    ],
+    defaultVariants: { variant: 'default', size: 'default' },
   },
 )
 
 function InputGroup({
   className,
+  variant = 'default',
   size = 'default',
   ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof inputGroupVariants>) {
   return (
     <div
       data-slot="input-group"
+      data-variant={variant}
       data-size={size}
       role="group"
-      className={cn(inputGroupVariants({ size }), className)}
+      className={cn(inputGroupVariants({ variant, size }), className)}
       {...props}
     />
   )
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 type-text-sm-medium text-foreground-subtle select-none group-data-[disabled=true]/input-group:opacity-50 [&>svg:not([class*='size-'])]:size-4",
+  "flex h-auto cursor-text items-center justify-center gap-2 type-text-sm-medium text-foreground-subtle select-none group-data-[disabled=true]/input-group:opacity-50 group-data-[variant=composer]/input-group:m-0 group-data-[variant=composer]/input-group:p-0 [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {
@@ -95,24 +114,33 @@ function InputGroupAddon({
         if ((e.target as HTMLElement).closest('button')) {
           return
         }
-        e.currentTarget.parentElement?.querySelector('input')?.focus()
+        // The control, input or textarea (shadcn queries `input` only).
+        e.currentTarget.parentElement?.querySelector<HTMLElement>('[data-slot=input-group-control]')?.focus()
       }}
       {...props}
     />
   )
 }
 
+// Button's own `size` is not passed (shadcn), so each size sets its radius here; `shape` pill ·
+// circle comes after it and wins (Prompt Input's compact buttons are circles).
 const inputGroupButtonVariants = cva('flex items-center gap-2 shadow-none', {
   variants: {
     size: {
       xs: "h-6 gap-1 rounded-sm px-2 has-[>svg]:px-2 [&>svg:not([class*='size-'])]:size-3",
       sm: 'h-8 gap-1.5 rounded-md px-2.5 has-[>svg]:px-2.5',
       'icon-xs': 'size-6 rounded-sm p-0 has-[>svg]:p-0',
-      'icon-sm': 'size-8 p-0 has-[>svg]:p-0',
+      'icon-sm': 'size-8 rounded-md p-0 has-[>svg]:p-0',
+    },
+    shape: {
+      default: '',
+      pill: 'rounded-full',
+      circle: 'rounded-full',
     },
   },
   defaultVariants: {
     size: 'xs',
+    shape: 'default',
   },
 })
 
@@ -122,6 +150,7 @@ function InputGroupButton({
   variant = 'ghost',
   intent = 'neutral',
   size = 'xs',
+  shape = 'default',
   ...props
 }: Omit<React.ComponentProps<typeof Button>, 'size'> & VariantProps<typeof inputGroupButtonVariants>) {
   return (
@@ -130,7 +159,8 @@ function InputGroupButton({
       data-size={size}
       variant={variant}
       intent={intent}
-      className={cn(inputGroupButtonVariants({ size }), className)}
+      shape={shape}
+      className={cn(inputGroupButtonVariants({ size, shape }), className)}
       {...props}
     />
   )

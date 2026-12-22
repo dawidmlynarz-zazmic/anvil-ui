@@ -6,12 +6,23 @@ import { AttachmentGroup } from '@/components/ui/attachment'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ArrowUpIcon, Icon, MicIcon, PaperclipIcon, RotateCcwIcon } from '@/components/ui/icon'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupText,
+  InputGroupTextarea,
+} from '@/components/ui/input-group'
 
-// Figma Agent Builder › Core Kit › prompt input (10663:2292), built on Input Group: the composer.
-// --background, --input stroke (1.5px --border-action while focused), radius xl, 12px padding, 8px
-// gap. `size` default: attachment tray, a growing textarea (text/sm like Input and Textarea,
-// --foreground-subtle placeholder) and a toolbar (leading action + tools | token count text/xs,
-// voice, send) · compact: one row that grows to 4 lines (leading | textarea | voice, send). Figma
+// Figma Agent Builder › Core Kit › prompt input (10663:2292): the composer, a <form> around an
+// Input Group `variant="composer"` (--background, --input stroke, 1.5px --border-action while
+// focused or streaming, radius xl, 12px padding, 8px gap; compact = `size="sm"`, one row, 6px).
+// Composed, nothing re-drawn: InputGroupTextarea is the prompt, InputGroupAddon holds the toolbar
+// (block-end) or, in compact, the leading action (inline-start) and the actions (inline-end),
+// InputGroupText the token count, InputGroupButton the attach, voice, send and Stop buttons; the
+// response pill sits above the group, outside the field. `size` default: attachment tray, a
+// growing textarea (text/sm like Input and Textarea, --foreground-subtle placeholder) and a
+// toolbar (leading action + tools | token count text/xs, voice, send) · compact: one row that grows to 4 lines (leading | textarea | voice, send). Figma
 // state → props: empty / typing = the value (send is disabled while empty) · file-attached =
 // `attachments` · voice-active = `listening` (the waveform replaces the text, voice pressed) ·
 // streaming-disabled = `status` streaming (textarea off, "Waiting for response", send becomes
@@ -19,9 +30,9 @@ import { ArrowUpIcon, Icon, MicIcon, PaperclipIcon, RotateCcwIcon } from '@/comp
 // icon button that opens a Dropdown Menu of the items you pass: upload, photos, camera, drive and
 // recent submenus, a note; Figma attachment menu, 280px, radius xl) or `onAttach` (the button
 // alone); leading action (instance swap) = `leading`, any control in that place. Show tools / voice
-// / token count = `tools`, `onVoice`, `tokenCount`. The attach menu is composed here from Button +
-// Dropdown Menu, not a component of its own (audit follow-up). `response` stopped · incomplete
-// shows Figma's response controls above the composer as a status line + Buttons in a --popover pill
+// / token count = `tools`, `onVoice`, `tokenCount`. The attach menu is composed here from Input
+// Group Button + Dropdown Menu, not a component of its own (audit follow-up). `response`
+// stopped · incomplete shows Figma's response controls above the composer as a status line + Buttons in a --popover pill
 // (Regenerate ghost + Continue outline · Continue generating primary); while streaming the send
 // button is already Stop, so no pill. The status line is a polite live region.
 // Icon buttons (attach, voice, send / Stop) are circles only in compact; default uses the default
@@ -107,10 +118,7 @@ function PromptInput({
   const canSend = !streaming && (canSendEmpty || value.trim().length > 0)
 
   const attachButton = (
-    <Button
-      type="button"
-      variant="ghost"
-      intent="neutral"
+    <InputGroupButton
       size="icon-sm"
       shape={compact ? 'circle' : 'default'}
       aria-label="Attach files"
@@ -118,7 +126,7 @@ function PromptInput({
       onClick={attachMenu ? undefined : onAttach}
     >
       <Icon icon={PaperclipIcon} />
-    </Button>
+    </InputGroupButton>
   )
   const leading =
     leadingProp ??
@@ -148,7 +156,7 @@ function PromptInput({
       <VoiceWaveform label="Listening" />
     </div>
   ) : (
-    <textarea
+    <InputGroupTextarea
       aria-label="Prompt"
       rows={1}
       value={value}
@@ -161,21 +169,22 @@ function PromptInput({
           submit()
         }
       }}
+      // Figma: a 20px line with 4px above and below, 240px at most (default) · 32px, centred
+      // between the 32px buttons, up to 4 lines (compact); --foreground-subtle placeholder.
       className={cn(
-        'min-h-5 w-full min-w-0 flex-1 resize-none bg-transparent py-1 type-text-sm-normal text-foreground outline-none [field-sizing:content] placeholder:text-foreground-subtle disabled:placeholder:text-foreground-disabled',
+        'min-h-5 py-1 placeholder:text-foreground-subtle disabled:placeholder:text-foreground-disabled',
         compact ? 'max-h-26 py-1.5' : 'max-h-60 px-1',
       )}
     />
   )
 
-  const right = (
-    <div className="flex shrink-0 items-center gap-2">
+  const actions = (
+    <>
       {!compact && tokenCount && (
-        <span className="type-text-xs-normal text-muted-foreground">{tokenCount}</span>
+        <InputGroupText className="type-text-xs-normal text-muted-foreground">{tokenCount}</InputGroupText>
       )}
       {onVoice && (
-        <Button
-          type="button"
+        <InputGroupButton
           variant={listening ? 'default' : 'outline'}
           intent={listening ? 'destructive' : 'neutral'}
           size="icon-sm"
@@ -186,32 +195,32 @@ function PromptInput({
           onClick={onVoice}
         >
           <Icon icon={MicIcon} />
-        </Button>
+        </InputGroupButton>
       )}
       {streaming ? (
-        <Button
-          type="button"
+        <InputGroupButton
           variant="outline"
-          intent="neutral"
           size="icon-sm"
           shape={compact ? 'circle' : 'default'}
           aria-label="Stop"
           onClick={onStop}
         >
           <span className="size-3 rounded-2xs bg-agent" />
-        </Button>
+        </InputGroupButton>
       ) : (
-        <Button
+        <InputGroupButton
           type="submit"
+          variant="default"
+          intent="brand"
           size="icon-sm"
           shape={compact ? 'circle' : 'default'}
           aria-label="Send"
           disabled={!canSend && !listening}
         >
           <Icon icon={ArrowUpIcon} />
-        </Button>
+        </InputGroupButton>
       )}
-    </div>
+    </>
   )
 
   return (
@@ -223,13 +232,7 @@ function PromptInput({
         event.preventDefault()
         submit()
       }}
-      className={cn(
-        'relative flex w-full max-w-(--shell-thread-max) flex-col gap-2 rounded-xl bg-background p-3 text-foreground inset-ring inset-ring-input',
-        'transition-shadow duration-(--duration-fast) ease-out focus-within:inset-ring-(length:--stroke-focus) focus-within:inset-ring-border-action',
-        streaming && 'inset-ring-(length:--stroke-focus) inset-ring-border-action',
-        compact && 'p-1.5',
-        className,
-      )}
+      className={cn('relative w-full max-w-(--shell-thread-max)', className)}
       {...props}
     >
       {response && (
@@ -274,38 +277,47 @@ function PromptInput({
           )}
         </div>
       )}
-      {attachments && (
-        <AttachmentGroup
-          data-slot="prompt-input-attachments"
-          // Bleeds into the composer's padding; its inline padding (and edge fade, the same width)
-          // matches the space above the cards: 16px in default (lined up with the text), 10px in
-          // compact. The fade only covers cards scrolled under it.
-          className={cn(
-            '-mx-3 scroll-px-4 px-4 [--scroll-fade:--spacing(4)]',
-            compact && '-mx-1.5 scroll-px-2.5 px-2.5 [--scroll-fade:--spacing(2.5)]',
-          )}
-        >
-          {attachments}
-        </AttachmentGroup>
-      )}
-      {compact ? (
-        <div className="flex items-end gap-1.5">
-          <div className="flex shrink-0 items-center">{leading}</div>
-          {field}
-          {right}
-        </div>
-      ) : (
-        <>
-          {field}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              {leading}
-              {tools}
-            </div>
-            {right}
-          </div>
-        </>
-      )}
+      <InputGroup
+        variant="composer"
+        size={compact ? 'sm' : 'default'}
+        className={cn(streaming && 'inset-ring-(length:--stroke-focus) inset-ring-border-action')}
+      >
+        {attachments && (
+          <AttachmentGroup
+            data-slot="prompt-input-attachments"
+            // First in both layouts: in compact, a line of its own above the row (its basis adds
+            // back the bleed). Bleeds into the
+            // composer's padding; its inline padding (and edge fade, the same width) matches the
+            // space above the cards: 16px in default (lined up with the text), 10px in compact.
+            // The fade only covers cards scrolled under it.
+            className={cn(
+              'order-first -mx-3 scroll-px-4 px-4 [--scroll-fade:--spacing(4)]',
+              compact &&
+                '-mx-1.5 basis-[calc(100%+--spacing(3))] scroll-px-2.5 px-2.5 [--scroll-fade:--spacing(2.5)]',
+            )}
+          >
+            {attachments}
+          </AttachmentGroup>
+        )}
+        {compact ? (
+          <>
+            <InputGroupAddon align="inline-start">{leading}</InputGroupAddon>
+            {field}
+            <InputGroupAddon align="inline-end">{actions}</InputGroupAddon>
+          </>
+        ) : (
+          <>
+            {field}
+            <InputGroupAddon align="block-end" className="justify-between">
+              <div className="flex items-center gap-1">
+                {leading}
+                {tools}
+              </div>
+              <div className="flex shrink-0 items-center gap-2">{actions}</div>
+            </InputGroupAddon>
+          </>
+        )}
+      </InputGroup>
     </form>
   )
 }
