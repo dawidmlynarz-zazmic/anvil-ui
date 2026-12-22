@@ -14,7 +14,7 @@ function PulseDot({ label, className, ...props }: React.ComponentProps<'span'> &
       className={cn('inline-flex size-3 shrink-0 items-center justify-center', className)}
       {...props}
     >
-      <span className="size-2 animate-pulse-dot rounded-full bg-agent" />
+      <span className="size-2 animate-pulse-dot rounded-full bg-agent dark:bg-agent-medium" />
     </span>
   )
 }

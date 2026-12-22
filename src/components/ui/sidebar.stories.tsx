@@ -2,6 +2,9 @@ import preview from '#.storybook/preview'
 import type { ReactNode } from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
+import { IconTile } from '@/components/anvil/icon-tile'
+import { PulseDot } from '@/components/agent/pulse-dot'
+
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible'
 import {
   BookOpenIcon,
@@ -72,15 +75,11 @@ function Header({ workspace = false }: { workspace?: boolean }) {
             asChild
           >
             <div>
-              <span
-                className={
-                  workspace
-                    ? 'flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground'
-                    : 'flex size-8 shrink-0 items-center justify-center rounded-lg bg-agent-subtle text-agent'
-                }
-              >
-                <Icon icon={workspace ? FolderIcon : BotIcon} />
-              </span>
+              <IconTile
+                icon={workspace ? FolderIcon : BotIcon}
+                tone={workspace ? 'neutral' : 'agent'}
+                size="sm"
+              />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate type-text-sm-semibold text-sidebar-foreground">
                   {workspace ? 'Northwind Labs' : 'Assistant'}
@@ -145,12 +144,22 @@ function Conversation({
       >
         <a href={`#${title}`} aria-current={active ? 'page' : undefined}>
           {status === 'running' && (
-            <span aria-label="Running" role="img" className="flex size-3 items-center justify-center">
-              <span className="size-2 animate-pulse rounded-full bg-agent" />
+            <span
+              aria-label="Running"
+              role="img"
+              className="flex size-4 shrink-0 items-center justify-center"
+            >
+              <PulseDot />
             </span>
           )}
           {status === 'needs input' && (
-            <span aria-label="Needs input" role="img" className="size-2 rounded-full bg-warning" />
+            <span
+              aria-label="Needs input"
+              role="img"
+              className="flex size-4 shrink-0 items-center justify-center"
+            >
+              <span className="size-2 rounded-full bg-warning" />
+            </span>
           )}
           {status === 'pinned' && <Icon icon={PinIcon} label="Pinned" className="size-3.5" />}
           <span className="flex-1 truncate">{title}</span>

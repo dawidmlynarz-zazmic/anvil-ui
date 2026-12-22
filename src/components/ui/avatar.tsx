@@ -81,7 +81,7 @@ const avatarFallbackVariants = cva(avatarTextClassName, {
   variants: {
     tone: {
       warning: 'bg-warning-soft text-warning-medium',
-      agent: 'bg-agent-subtle text-agent',
+      agent: 'bg-agent-subtle text-agent dark:text-agent-medium',
       neutral: 'bg-background text-foreground inset-ring inset-ring-overlay-16',
     },
   },

@@ -12,7 +12,8 @@
   deviations, and Figma flags.
 - [`roadmap.md`](roadmap.md)
 - [`system-audit.md`](system-audit.md): levels taxonomy and inventory (current).
-- [`audit-2026-12.md`](audit-2026-12.md): repo clean-up, and a comparison with other AI design systems, MCPs and standards (latest).
+- [`audit-2026-12.md`](audit-2026-12.md): repo clean-up, and a comparison with other AI design systems, MCPs and standards.
+- [`component-qa-2026-12.md`](component-qa-2026-12.md): component audit and visual QA, light and dark: fixes, Figma flags, follow-ups (latest).
 - [`best-practices-audit.md`](best-practices-audit.md), [`quality-pass.md`](quality-pass.md)
 
 ## Using Anvil

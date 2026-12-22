@@ -23,8 +23,10 @@ const codeBlockVariants = cva('flex w-full flex-col overflow-hidden rounded-lg',
   variants: {
     theme: {
       default: 'border bg-background text-foreground',
-      terminal: 'bg-background-inverse text-foreground-inverse',
-      'terminal-error': 'bg-background-inverse text-danger-soft',
+      // `light` keeps the light-theme tokens inside the block, so a terminal stays a dark block in
+      // dark mode too (--background-inverse alone flips to white there).
+      terminal: 'light bg-background-inverse text-foreground-inverse',
+      'terminal-error': 'light bg-background-inverse text-danger-soft',
     },
   },
   defaultVariants: { theme: 'default' },

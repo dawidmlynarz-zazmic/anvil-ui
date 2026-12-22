@@ -108,7 +108,7 @@ function Survey({
     <Card
       data-slot="survey"
       data-step={done ? 'complete' : q.kind}
-      className={cn('max-w-140 min-w-0 gap-0 rounded-xl border-border py-0', className)}
+      className={cn('max-w-140 min-w-0 gap-0 overflow-hidden rounded-xl border-border py-0', className)}
       {...props}
     >
       <ShellHeader
@@ -143,8 +143,8 @@ function Survey({
           </EmptyStateHeader>
         </EmptyState>
       ) : (
-        <FieldSet key={q.id} className="gap-3 p-4">
-          <FieldLegend className="mb-0 type-text-base-medium">{q.question}</FieldLegend>
+        <FieldSet key={q.id} className="m-4 gap-3">
+          <FieldLegend className="mb-3 type-text-base-medium">{q.question}</FieldLegend>
           {q.hint && <FieldDescription className="-mt-1.5">{q.hint}</FieldDescription>}
           {q.kind === 'single' && (
             <RadioGroup

@@ -91,7 +91,7 @@ function AgentLane({
           tone={BAR[status]}
         />
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-1.5 self-stretch">
+      <div className="flex w-36 shrink-0 flex-col items-end gap-1.5 self-stretch text-end">
         <Badge variant="subtle" tone={BADGE[status]} size="xs" indicator>
           {LABEL[status]}
         </Badge>

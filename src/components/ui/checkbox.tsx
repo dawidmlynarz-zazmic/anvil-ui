@@ -35,9 +35,9 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="group/indicator grid place-content-center text-foreground-inverse"
+        className="group/indicator grid place-content-center text-primary-foreground"
       >
-        {/* Figma: 13px icons (the Icon stroke stays 1.33px) in --foreground-inverse. */}
+        {/* Figma: 13px icons (the Icon stroke stays 1.33px) in --foreground-inverse; code uses --primary-foreground (white on --primary in both themes; --foreground-inverse is near-black in dark). */}
         <Icon icon={CheckIcon} className="size-3.25 group-data-[state=indeterminate]/indicator:hidden" />
         <Icon
           icon={MinusIcon}

@@ -49,10 +49,12 @@ const alertVariants = cva(
         xs: 'rounded-md px-3 py-2.5 type-text-xs-normal has-[>svg]:grid-cols-[calc(var(--spacing)*3.5)_1fr_auto] has-[>svg]:gap-x-2 [&>svg]:size-3.5',
       },
       // Figma inline note `shape`: inset (a rounded note inside body padding) · full-bleed (spans the
-      // card edge to edge: no radius, no side strokes) · rule (a 2px start rule in the tone, no fill stroke).
+      // card edge to edge: no radius, no side strokes; no top / bottom stroke where it meets a shell header /
+      // footer, whose own divider is already there) · rule (a 2px start rule in the tone, no fill stroke).
       shape: {
         inset: '',
-        'full-bleed': 'rounded-none border-x-0',
+        'full-bleed':
+          'rounded-none border-x-0 [[data-slot=shell-header]+&]:border-t-0 [&:has(+[data-slot=shell-footer])]:border-b-0',
         rule: 'rounded-none border-0 border-s-2',
       },
     },
