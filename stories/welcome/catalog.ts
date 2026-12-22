@@ -210,7 +210,7 @@ export const catalog: CatalogArea[] = [
     description:
       'Where the agent lives: the chat shell in full screen, side panel, popover or mobile, and the split canvas.',
     items: [
-      ...builder('Surfaces')('Chat Shell', 'Launcher', 'Split Canvas'),
+      ...builder('Surfaces')('Agent Inbox', 'Chat Shell', 'Launcher', 'Split Canvas'),
       alias('Full Screen', 'Agent Builder/Surfaces/Chat Shell'),
       alias('Side Panel', 'Agent Builder/Surfaces/Chat Shell'),
       alias('Popover', 'Agent Builder/Surfaces/Chat Shell'),
