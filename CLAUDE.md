@@ -7,7 +7,8 @@ Radix, Tailwind CSS v4) documented in Storybook.
 **Figma is the source of truth for design. `docs/api-contract.md` is the source of truth
 for names.** Code follows both; never invent values or prop names.
 
-Current scope: **local development only.** Do not set up hosting, Cloud Run, IAP, the shadcn
+Current scope: **local development**, with Storybook published to GitHub Pages from `main`
+(`.github/workflows/pages.yml`). Do not set up other hosting, Cloud Run, IAP, the shadcn
 registry, the tokens package or Code Connect publishing until asked (see `docs/roadmap.md`).
 
 ---

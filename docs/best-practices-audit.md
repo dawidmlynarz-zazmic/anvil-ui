@@ -1,5 +1,9 @@
 # Best-practices checklist and audit
 
+> **Update (2026-12-22):** some rows are out of date. CI, visual regression, cross-browser runs and
+> GitHub Pages hosting now exist, and the repo is public but still has no LICENSE. See
+> [`audit-2026-12.md`](audit-2026-12.md).
+
 Written 2026-10-14. This checks Anvil UI against the practices that published, well-known design
 systems share: Polaris (Shopify), Carbon (IBM), Atlassian, Primer (GitHub), Spectrum (Adobe), GOV.UK, the
 W3C Design Tokens format, WCAG 2.2, and the Radix / shadcn model Anvil builds on. It is drawn from those
