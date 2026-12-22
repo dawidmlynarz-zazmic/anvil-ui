@@ -273,6 +273,7 @@ export const catalog: CatalogArea[] = [
     items: [
       ...builder('Agent status')(
         'Streaming Placeholder',
+        'Task Tray',
         'Thinking Panel',
         'Tool Call Item',
         'Tool Call Accordion',
