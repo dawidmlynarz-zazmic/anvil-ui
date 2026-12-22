@@ -1,7 +1,7 @@
 import preview from '#.storybook/preview'
 import { expect, userEvent } from 'storybook/test'
 
-import { CommandIcon, CopyIcon, Icon, SearchIcon } from './icon'
+import { ArrowUpIcon, CommandIcon, CopyIcon, Icon, PaperclipIcon, SearchIcon } from './icon'
 import {
   InputGroup,
   InputGroupAddon,
@@ -14,9 +14,9 @@ import { Kbd } from './kbd'
 
 const FIGMA = 'https://www.figma.com/design/2170cRKZD9nhz325op4rL1/?node-id=1623-6796'
 
-function Search({ size }: { size?: 'sm' | 'default' | 'lg' }) {
+function Search({ variant, size }: { variant?: 'default' | 'composer'; size?: 'sm' | 'default' | 'lg' }) {
   return (
-    <InputGroup size={size}>
+    <InputGroup variant={variant} size={size}>
       <InputGroupAddon>
         <Icon icon={SearchIcon} />
       </InputGroupAddon>
@@ -40,6 +40,11 @@ const meta = preview.meta({
     design: { type: 'figma', url: FIGMA },
     figmaProps: [
       { property: 'size', values: 'lg · default · sm', code: '`size` prop on `InputGroup`' },
+      {
+        property: '— (prompt input 10663:2292)',
+        values: 'composer',
+        code: '`variant="composer"` on `InputGroup`: the field Prompt Input is built on',
+      },
       {
         property: 'state',
         values: 'default · hover · focus',
@@ -73,12 +78,17 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'An input with addons — icons, text, buttons or a Kbd shortcut (shadcn/ui Input Group). Figma `search` is an Input Group with a search icon and a ⌘K hint. `size` sm · default · lg (32 / 40 / 48). The group draws the field and its states; clicking an addon focuses the input.',
+          'An input with addons — icons, text, buttons or a Kbd shortcut (shadcn/ui Input Group). Figma `search` is an Input Group with a search icon and a ⌘K hint. `size` sm · default · lg (32 / 40 / 48). The group draws the field and its states; clicking an addon focuses the input. `variant="composer"` is the multi-row field Prompt Input is built on (radius xl, --input stroke, focus-within).',
       },
     },
   },
   args: { size: 'default' },
   argTypes: {
+    variant: {
+      control: 'inline-radio',
+      options: ['default', 'composer'],
+      description: 'composer: the Prompt Input field (see the Composer story)',
+    },
     size: { control: 'inline-radio', options: ['sm', 'default', 'lg'] },
     className: { table: { disable: true } },
     children: { table: { disable: true } },
@@ -90,7 +100,7 @@ const meta = preview.meta({
       </div>
     ),
   ],
-  render: (args) => <Search size={args.size ?? undefined} />,
+  render: (args) => <Search variant={args.variant ?? undefined} size={args.size ?? undefined} />,
 })
 
 /** Figma `search`. */
@@ -180,4 +190,63 @@ export const WithTextarea = meta.story({
       </InputGroupAddon>
     </InputGroup>
   ),
+})
+
+/**
+ * `variant="composer"`: the field Prompt Input is built on (Figma prompt input 10663:2292). Radius
+ * xl, --input stroke, 1.5px --border-action while anything inside has focus; `size` default stacks
+ * the textarea and a block-end toolbar (12px padding), sm is one row (6px). For a chat composer,
+ * use Prompt Input.
+ */
+export const Composer = meta.story({
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <InputGroup variant="composer">
+        <InputGroupTextarea
+          aria-label="Message the assistant"
+          rows={1}
+          placeholder="Ask about the Q3 launch plan…"
+          className="min-h-5 px-1 py-1"
+        />
+        <InputGroupAddon align="block-end" className="justify-between">
+          <InputGroupButton size="icon-sm" aria-label="Attach files">
+            <Icon icon={PaperclipIcon} />
+          </InputGroupButton>
+          <InputGroupButton variant="default" intent="brand" size="icon-sm" aria-label="Send">
+            <Icon icon={ArrowUpIcon} />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup variant="composer" size="sm">
+        <InputGroupAddon>
+          <InputGroupButton size="icon-sm" shape="circle" aria-label="Attach a file">
+            <Icon icon={PaperclipIcon} />
+          </InputGroupButton>
+        </InputGroupAddon>
+        <InputGroupTextarea
+          aria-label="Reply to the assistant"
+          rows={1}
+          placeholder="Reply…"
+          className="min-h-5 py-1.5"
+        />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            variant="default"
+            intent="brand"
+            size="icon-sm"
+            shape="circle"
+            aria-label="Send reply"
+          >
+            <Icon icon={ArrowUpIcon} />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+})
+
+Composer.test('clicking the toolbar focuses the textarea', async ({ canvas, canvasElement }) => {
+  const field = canvas.getByRole('textbox', { name: 'Message the assistant' })
+  await userEvent.click(canvasElement.querySelector('[data-align=block-end]')!)
+  await expect(field).toHaveFocus()
 })
