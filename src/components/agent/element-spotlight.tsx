@@ -50,13 +50,7 @@ function ElementSpotlight({
       className={cn('relative rounded-lg border-2', BORDER[status], className)}
       {...props}
     >
-      <Badge
-        tone={TONE[status]}
-        shape="pill"
-        size="sm"
-        role="status"
-        className="absolute -top-7 end-0 py-[3px]"
-      >
+      <Badge tone={TONE[status]} shape="pill" size="sm" role="status" className="absolute -top-7 end-0">
         {status === 'filling' ? (
           <Icon icon={LoaderCircleIcon} className="animate-spin" />
         ) : (

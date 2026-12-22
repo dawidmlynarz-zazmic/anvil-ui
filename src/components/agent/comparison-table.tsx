@@ -109,7 +109,7 @@ function ComparisonTable({
           ))}
           {chooseLabel && (
             <TableRow>
-              <TableHead scope="row" className="h-auto px-4 py-3">
+              <TableHead scope="row" className="h-auto border-t border-overlay-8 px-4 py-3">
                 <span className="sr-only">{chooseLabel}</span>
               </TableHead>
               {options.map((option) => (

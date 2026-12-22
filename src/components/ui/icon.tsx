@@ -43,7 +43,7 @@ const iconVariants = cva(
         success: 'text-success',
         warning: 'text-warning',
         destructive: 'text-destructive',
-        agent: 'text-agent',
+        agent: 'text-agent dark:text-agent-medium',
       },
     },
   },

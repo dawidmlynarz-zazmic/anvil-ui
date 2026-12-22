@@ -91,7 +91,7 @@ function AvailabilityDayButton({
         'h-14 w-full min-w-0 flex-col gap-0.5 rounded-lg px-0 transition-colors duration-(--duration-fast) ease-out',
         tile && 'bg-muted hover:border-border-strong',
         'border border-transparent hover:bg-muted',
-        modifiers.today && 'border-info',
+        modifiers.today && 'border-info dark:border-info-medium',
         'data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground data-[selected=true]:hover:bg-primary',
         // Figma draws these in --foreground-disabled (3.4:1); --muted-foreground keeps AA.
         !entry && 'text-muted-foreground hover:bg-transparent disabled:opacity-100',

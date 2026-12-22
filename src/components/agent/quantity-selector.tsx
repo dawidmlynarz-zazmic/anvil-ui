@@ -92,7 +92,10 @@ function QuantitySelector({
             const mine = current[type.id] ?? 0
             const room = maxTotal === undefined ? Infinity : maxTotal - (count - mine)
             return (
-              <li key={type.id} className="flex items-center gap-3 border-t border-border px-4 py-3">
+              <li
+                key={type.id}
+                className="flex items-center gap-3 border-t border-border px-4 py-3 first:border-t-0"
+              >
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="type-text-sm-medium text-foreground">{type.label}</span>
                   {type.detail && (
