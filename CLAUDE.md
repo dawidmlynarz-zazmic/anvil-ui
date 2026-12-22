@@ -281,8 +281,9 @@ Lucide    → Icon (@/components/ui/icon) → every component and story
      docs slug, e.g. `'empty'` for Empty State); the docs page links it. No ownership badge
      otherwise. `scripts/check-stories.mjs` enforces the tag and title rules.
    - **Docs page** (autodocs, `.storybook/docs-page.tsx`): title, level / context / shadcn badges,
-     Figma link, description, **Relationships** (Built with / Used in, generated from the imports
-     by `.storybook/relationships.ts`: never hand-written), controls, then `parameters.figmaProps`: one row per Figma component property
+     Figma link, then the primary story and its controls (the component comes first), then Overview (the
+     description), Usage, **Relationships** (Built with / Used in, generated from the imports
+     by `.storybook/relationships.ts`: never hand-written), then `parameters.figmaProps`: one row per Figma component property
      (`{ property, values, code }`; names exactly as in Figma) saying what it is in code: a prop, a
      selector, a slot / child, or nothing. `pnpm lint` runs `scripts/check-stories.mjs`.
    - **Stories open in their resting state.** Never use `play`: interactions are

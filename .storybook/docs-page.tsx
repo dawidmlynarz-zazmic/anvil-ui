@@ -8,10 +8,10 @@ import { docsIdOf, relationshipsOf } from './relationships'
 import { contextsOf, levelOf, shadcnUrl, type FigmaProp, type Guide } from './taxonomy'
 
 // Docs page for every component (autodocs): title; badges for the level, the context and the
-// shadcn/ui counterpart (linked), and the Figma link; the description (what it is, anatomy, API);
+// shadcn/ui counterpart (linked), and the Figma link; the primary story with its controls first, so the
+// component is the first thing on the page; then Overview (the description: what it is, anatomy, API);
 // Usage (`parameters.guide`: when to use, when not to, content, accessibility); Relationships
-// (Built with / Used in, from the imports); the primary story with its controls; the Figma → code
-// table; then every story.
+// (Built with / Used in, from the imports); the Figma → code table; then every story.
 
 /** Renders `code` spans from backticks. */
 function inlineCode(text: string): ReactNode[] {
@@ -97,6 +97,18 @@ const GUIDE_SECTIONS: { key: keyof Guide; heading: string }[] = [
   { key: 'content', heading: 'Content' },
   { key: 'a11y', heading: 'Accessibility' },
 ]
+
+/** The description under its own heading, now that it follows the preview. */
+function Overview() {
+  const docs = usePreparedMeta()?.parameters.docs as { description?: { component?: string } } | undefined
+  if (!docs?.description?.component) return <Description />
+  return (
+    <>
+      <h2 id="overview">Overview</h2>
+      <Description />
+    </>
+  )
+}
 
 function Usage() {
   const guide = usePreparedMeta()?.parameters.guide as Guide | undefined
@@ -200,11 +212,11 @@ export function AnvilDocsPage() {
       <Title />
       <Meta />
       <Subtitle />
-      <Description />
-      <Usage />
-      <Relationships />
       <Primary />
       <Controls />
+      <Overview />
+      <Usage />
+      <Relationships />
       <FigmaTable />
       <Stories />
     </>
