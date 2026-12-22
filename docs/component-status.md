@@ -263,3 +263,12 @@ not truncating (Citation Source Item), header titles squeezed by long badges (Ap
 Connector Card: the title keeps a 12rem basis and the badge wraps), Memory Chip wider than its
 column, a scrolling code block keyboard users could not reach (Content Blocks: give `<pre>`
 `tabIndex={0}`; focus ring added), and Follow-up Suggestions with no disabled look.
+
+## Code ahead of Figma: to draw
+
+Built code-first from existing components and tokens (no new values), by decision on 2026-12-22, after
+the [landscape audit](audit-2026-12.md). Each needs a Figma frame that matches the code.
+
+| Component | Code | What to draw |
+| --- | --- | --- |
+| Approval Card · edit before run | `ApprovalCardField` `htmlFor` + `original` (`src/components/agent/approval-card.tsx`); story `EditBeforeRun` | A pending card whose fields are sm Text field / Select / Textarea; an edited field with “Was …” (text/xs, `--muted-foreground`) under it; the badge reads “Edited · needs your approval”; the footer shows Reset (ghost) and “Run with changes”. |

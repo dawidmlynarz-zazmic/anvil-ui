@@ -1,8 +1,11 @@
-import type * as React from 'react'
+import * as React from 'react'
 import preview from '#.storybook/preview'
 import { expect, fn, userEvent } from 'storybook/test'
 
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { ShellFooter } from '@/components/anvil/shell'
 import { CheckIcon, ExternalLinkIcon, Icon, PencilIcon, RotateCcwIcon } from '@/components/ui/icon'
 
@@ -150,11 +153,13 @@ const meta = preview.meta({
         'Title: the action as a verb phrase (“Send the beta invite email”). Subtitle: where and how (“Mail · send_email”).',
         '`note`: the consequence in one sentence, only when it matters (“It can’t be unsent.”).',
         'Buttons: Approve and Deny; Edit when the user can change the details first.',
+        'Edit before run: once a value changed, the primary button says so (“Run with changes”), the badge says “Edited”, and each changed field shows what the agent proposed (“Was …”).',
       ],
       a11y: [
         'The card is an `article` named by its title; the status badge repeats the state in text.',
         'Action Status is `role="status"`, so executing, failed and expired are announced.',
         'Denied and expired details use `--muted-foreground` instead of opacity to keep 4.5:1 contrast.',
+        'Editable fields: `htmlFor` makes the row label a real Label for its control; point the control’s `aria-describedby` at `<id>-original` so “Was …” is read with it.',
       ],
     },
     docs: {
@@ -240,4 +245,132 @@ LongContent.test('stays in its column and keeps text readable', async ({ canvasE
       await expect(el.getBoundingClientRect().width).toBeGreaterThanOrEqual(64)
     }
   }
+})
+
+const METHODS = { original: 'Original payment', credit: 'Store credit' } as const
+type Method = keyof typeof METHODS
+type Refund = { amount: string; method: Method; note: string }
+const PROPOSED: Refund = {
+  amount: '129.00',
+  method: 'original',
+  note: 'Lamp arrived damaged; inside the 30-day window.',
+}
+
+function EditBeforeRunExample({
+  onApprove,
+  onDeny,
+}: {
+  onApprove?: (values: Refund, changed: (keyof Refund)[]) => void
+  onDeny?: () => void
+}) {
+  const [values, setValues] = React.useState(PROPOSED)
+  const changed = (Object.keys(PROPOSED) as (keyof Refund)[]).filter((k) => values[k] !== PROPOSED[k])
+  const edited = changed.length > 0
+  const was = (key: keyof Refund, shown: React.ReactNode) => (changed.includes(key) ? shown : undefined)
+  const describedBy = (id: string, key: keyof Refund) =>
+    changed.includes(key) ? `${id}-original` : undefined
+  return (
+    <ApprovalCard
+      title="Refund order 48213"
+      subtitle="Billing · issue_refund"
+      badge={edited ? 'Edited · needs your approval' : undefined}
+      note="The refund goes to Maya Chen straight away. It can’t be reversed."
+      footer={
+        <ShellFooter variant="card">
+          {edited && (
+            <Button variant="ghost" intent="neutral" size="sm" onClick={() => setValues(PROPOSED)}>
+              <Icon icon={RotateCcwIcon} />
+              Reset
+            </Button>
+          )}
+          <span className="flex-1" />
+          <Button variant="outline" intent="destructive" size="sm" onClick={onDeny}>
+            Deny
+          </Button>
+          <Button intent="brand" size="sm" onClick={() => onApprove?.(values, changed)}>
+            <Icon icon={CheckIcon} />
+            {edited ? 'Run with changes' : 'Approve'}
+          </Button>
+        </ShellFooter>
+      }
+    >
+      <ApprovalCardField label="Customer">Maya Chen · Northwind Labs</ApprovalCardField>
+      <ApprovalCardField
+        label="Amount"
+        htmlFor="refund-amount"
+        original={was('amount', `$${PROPOSED.amount}`)}
+      >
+        <Input
+          id="refund-amount"
+          size="sm"
+          inputMode="decimal"
+          value={values.amount}
+          aria-describedby={describedBy('refund-amount', 'amount')}
+          onChange={(e) => setValues({ ...values, amount: e.target.value })}
+        />
+      </ApprovalCardField>
+      <ApprovalCardField
+        label="Method"
+        htmlFor="refund-method"
+        original={was('method', METHODS[PROPOSED.method])}
+      >
+        <Select value={values.method} onValueChange={(method: Method) => setValues({ ...values, method })}>
+          <SelectTrigger
+            id="refund-method"
+            size="sm"
+            aria-describedby={describedBy('refund-method', 'method')}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(METHODS) as Method[]).map((key) => (
+              <SelectItem key={key} value={key}>
+                {METHODS[key]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </ApprovalCardField>
+      <ApprovalCardField label="Note" htmlFor="refund-note" original={was('note', `“${PROPOSED.note}”`)}>
+        <Textarea
+          id="refund-note"
+          value={values.note}
+          aria-describedby={describedBy('refund-note', 'note')}
+          onChange={(e) => setValues({ ...values, note: e.target.value })}
+        />
+      </ApprovalCardField>
+    </ApprovalCard>
+  )
+}
+
+/**
+ * Edit before run: the user corrects the agent’s arguments, then approves. Changed fields show what the
+ * agent proposed, and Approve becomes “Run with changes”.
+ */
+export const EditBeforeRun = meta.story({
+  render: ({ onApprove, onDeny }) => (
+    <EditBeforeRunExample
+      onApprove={onApprove as (values: Refund, changed: (keyof Refund)[]) => void}
+      onDeny={onDeny}
+    />
+  ),
+})
+
+EditBeforeRun.test('an edited value is approved with what changed', async ({ args, canvas }) => {
+  const amount = canvas.getByRole('textbox', { name: 'Amount' })
+  await expect(canvas.queryByText(/^Was /)).toBeNull()
+  await userEvent.clear(amount)
+  await userEvent.type(amount, '64.50')
+  await expect(amount).toHaveAccessibleDescription('Was $129.00')
+  await expect(canvas.getByText('Edited · needs your approval')).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: 'Run with changes' }))
+  await expect(args.onApprove).toHaveBeenCalledWith(expect.objectContaining({ amount: '64.50' }), ['amount'])
+})
+
+EditBeforeRun.test('reset restores the proposal', async ({ canvas }) => {
+  const amount = canvas.getByRole('textbox', { name: 'Amount' })
+  await userEvent.type(amount, '0')
+  await userEvent.click(canvas.getByRole('button', { name: 'Reset' }))
+  await expect(amount).toHaveValue('129.00')
+  await expect(canvas.getByRole('button', { name: 'Approve' })).toBeVisible()
 })
