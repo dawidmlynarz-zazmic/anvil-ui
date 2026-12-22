@@ -79,7 +79,7 @@ function AgentInbox({
         onValueChange={(next) => onViewChange?.(next as AgentInboxView)}
         className="min-h-0 flex-1 gap-0"
       >
-        <TabsList aria-label="Views" className="shrink-0 px-4">
+        <TabsList aria-label="Views" className="w-full shrink-0 px-4">
           {VIEWS.map(({ value, label }) => (
             <TabsTrigger key={value} value={value}>
               {label}
@@ -203,7 +203,7 @@ function AgentInboxItem({
           </span>
         </button>
       </Item>
-      {action && status === 'needs-you' && <div className="flex gap-1 ps-13.5 pb-2">{action}</div>}
+      {action && status === 'needs-you' && <div className="flex gap-1 ps-13.5 pt-1 pb-2">{action}</div>}
     </div>
   )
 }

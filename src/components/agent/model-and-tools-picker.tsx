@@ -207,7 +207,7 @@ function ModelAndToolsPicker({
           </div>
         ) : (
           <Command className="bg-transparent" aria-label="Model">
-            <CommandList className="max-h-none overflow-visible">
+            <CommandList className="max-h-none overflow-visible p-0">
               <CommandGroup
                 heading="Model"
                 className="p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5"

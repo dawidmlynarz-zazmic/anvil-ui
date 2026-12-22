@@ -67,7 +67,7 @@ function Launcher({
         {preview && !isOpen && (
           <Card
             role="status"
-            className="w-65 min-w-0 flex-row items-start gap-2.5 rounded-xl border-border bg-popover p-3 shadow-md"
+            className="w-65 min-w-0 flex-row items-start gap-2.5 rounded-xl border-border bg-popover p-3 shadow-elevation-raised"
           >
             <p className="min-w-0 flex-1 type-text-sm-normal">{preview}</p>
             {onDismissPreview && (

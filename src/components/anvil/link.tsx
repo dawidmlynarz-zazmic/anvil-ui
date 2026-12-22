@@ -25,7 +25,7 @@ const linkVariants = cva(
       intent: {
         brand: 'text-foreground-link hover:text-info-medium',
         neutral: 'text-foreground',
-        inverse: 'text-button-neutral-foreground',
+        inverse: 'text-button-neutral-foreground focus-visible:ring-offset-background-inverse',
         destructive: 'text-danger hover:text-danger-medium dark:text-danger-medium',
       },
       size: {

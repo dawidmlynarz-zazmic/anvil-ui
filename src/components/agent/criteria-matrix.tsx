@@ -99,7 +99,7 @@ function CriteriaMatrix({
       {...props}
     >
       <div className="overflow-x-auto">
-        <Table>
+        <Table variant="flush">
           <TableHeader>
             <TableRow>
               <TableHead className="h-auto py-3 type-text-xs-normal text-muted-foreground">

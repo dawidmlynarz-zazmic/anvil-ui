@@ -11,6 +11,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from './breadcrumb'
+import { IconTile } from '@/components/anvil/icon-tile'
+
 import { Button } from './button'
 import { BotIcon, ChevronLeftIcon, Icon } from './icon'
 
@@ -40,14 +42,7 @@ function DemoBreadcrumb({ back = false, avatar = true, levels = 2, current = tru
           <Fragment key={label}>
             {i > 0 && <BreadcrumbSeparator />}
             <BreadcrumbItem>
-              {i === 0 && avatar && (
-                <span
-                  className="flex size-6 items-center justify-center rounded-sm bg-agent-subtle text-agent"
-                  aria-hidden
-                >
-                  <Icon icon={BotIcon} />
-                </span>
-              )}
+              {i === 0 && avatar && <IconTile icon={BotIcon} tone="agent" size="xs" />}
               <BreadcrumbLink href={`#${i + 1}`}>{label}</BreadcrumbLink>
             </BreadcrumbItem>
           </Fragment>
