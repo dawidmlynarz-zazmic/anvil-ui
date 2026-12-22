@@ -179,6 +179,7 @@ Updated by Claude Code after each component. Figma node ids come from `CLAUDE.md
 | Slot List | Agent Patterns › Scheduling · slot list 10668:16284 · time slot 10668:16287 | src/components/agent/slot-list.tsx | Ready for review | Feature on Card (xl), Radio Group + Choice Card (each slot is a radio card: time text/base/semibold, label, price over the availability text, optional badge), Marker (the note), Button, Skeleton, Empty State. `slots` (`time`, `label`, `price`, `availability` good · limited · sold-out + `availabilityLabel`, `badge`); sold-out slots are disabled (50%). Header `title` (the date), `subtitle`, “Change date” ghost Button; `value` / `defaultValue` / `onValueChange`. `status` loaded · loading · empty · error |
 | Quantity Selector | Agent Patterns › Scheduling · quantity selector 10668:16339 | src/components/agent/quantity-selector.tsx | Ready for review | Feature on Card (xl), Shell Header / Footer (card), Stepper, Button. `types` (label, detail, unit price) each with a Stepper (up to what is left under `maxTotal`); footer summary (“2 tickets · $90.00”, status; “Select tickets” when empty), `note`, brand action disabled until something is chosen (`actionLabel`, `onAction`). `values` / `defaultValues` / `onValuesChange`; `unit`, `currency` |
 | Deliverable Outline | Agent Patterns › Evidence & decisions · deliverable outline 10714:1167 | src/components/agent/deliverable-outline.tsx | Ready for review | Task Card + Chip (format and length toggles) + Badge + Button, with the Task Plan's `TaskPlanStep` for sections (words and visuals as tags). Figma state review · approved → `status` review · writing. Deviation: chosen chips use the inverse pressed style (Figma tints them purple), as in Question Set; no drag handle (as Task Plan). |
+| Guardrail Notice | not drawn (belongs in Agent Patterns › Trust & preferences 10771:3272) | src/components/agent/guardrail-notice.tsx | Ready for review (code ahead of Figma) | Alert (xs, `shape="rule"`, `role="status"`) + Popover (“Why?”) + Button. `status` blocked (destructive, shield-x) · redacted (warning, eye-off) · flagged (warning, shield-alert). `w-fit` so it sits under the message it refers to. |
 
 ## Intentional deviations from shadcn
 
@@ -263,3 +264,16 @@ not truncating (Citation Source Item), header titles squeezed by long badges (Ap
 Connector Card: the title keeps a 12rem basis and the badge wraps), Memory Chip wider than its
 column, a scrolling code block keyboard users could not reach (Content Blocks: give `<pre>`
 `tabIndex={0}`; focus ring added), and Follow-up Suggestions with no disabled look.
+
+## Code ahead of Figma: to draw
+
+Built code-first from existing components and tokens (no new values), by decision on 2026-12-22, after
+the [landscape audit](audit-2026-12.md). Each needs a Figma frame that matches the code.
+
+| Component | Code | What to draw |
+| --- | --- | --- |
+| Approval Card · edit before run | `ApprovalCardField` `htmlFor` + `original` (`src/components/agent/approval-card.tsx`); story `EditBeforeRun` | A pending card whose fields are sm Text field / Select / Textarea; an edited field with “Was …” (text/xs, `--muted-foreground`) under it; the badge reads “Edited · needs your approval”; the footer shows Reset (ghost) and “Run with changes”. |
+| Guardrail Notice | `src/components/agent/guardrail-notice.tsx`; stories Default, Statuses, In thread | One line per `status` (blocked · redacted · flagged) in the Alert xs rule look, a “Why?” ghost xs button with its popover, and the notice under a user message in a thread. |
+| Progress Timeline · run recovery | `status="failed"` + `failedNote`, `onRetry`, `onSkip` (`src/components/agent/progress-timeline.tsx`); story `Failed` | The failed run: destructive Badge (“Failed · 7m 03s”) and bar, a full-bleed destructive note under the bar, the failed step’s cross marker, and the footer Retry step (brand) · Skip step (ghost) · Wrap up now (outline). |
+| Task Tray | `src/components/agent/task-tray.tsx` (`TaskTray`, `TaskTrayItem`); stories Default, Pills, With failure | The outline sm pill (glyph: Pulse Dot running · --danger alert failed · --success check done; counts “1 failed · 2 running · 1 done”), and its popover: title, then sm Item rows with the status glyph, title, step or result, a 4px agent bar while running, ghost xs actions. |
+| Agent Inbox | `src/components/agent/agent-inbox.tsx` (`AgentInbox`, `AgentInboxItem`); stories Default, All threads, Rows | The surface: list pane (heading, Tabs Needs you · Running · All with count Badges, rows) beside the thread (Chat Shell side-panel) on Resizable; the row (32px agent circle tile, title + time, “Agent: last line”, status Badge with reason, in-place xs answers under needs-you rows, selected = Item selected); mobile: list, or thread with Back. |

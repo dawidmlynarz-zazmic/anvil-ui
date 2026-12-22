@@ -210,7 +210,7 @@ export const catalog: CatalogArea[] = [
     description:
       'Where the agent lives: the chat shell in full screen, side panel, popover or mobile, and the split canvas.',
     items: [
-      ...builder('Surfaces')('Chat Shell', 'Launcher', 'Split Canvas'),
+      ...builder('Surfaces')('Agent Inbox', 'Chat Shell', 'Launcher', 'Split Canvas'),
       alias('Full Screen', 'Agent Builder/Surfaces/Chat Shell'),
       alias('Side Panel', 'Agent Builder/Surfaces/Chat Shell'),
       alias('Popover', 'Agent Builder/Surfaces/Chat Shell'),
@@ -273,6 +273,7 @@ export const catalog: CatalogArea[] = [
     items: [
       ...builder('Agent status')(
         'Streaming Placeholder',
+        'Task Tray',
         'Thinking Panel',
         'Tool Call Item',
         'Tool Call Accordion',
@@ -401,8 +402,9 @@ export const catalog: CatalogArea[] = [
     section: 'Agent Builder',
     id: 'builder-trust',
     name: 'Trust & handoff',
-    description: 'Saved preferences, identity checks and handing over to a person.',
+    description: 'Safety checks, saved preferences, identity checks and handing over to a person.',
     items: builder('Trust & handoff')(
+      'Guardrail Notice',
       'Preference Capture',
       'Identity Check',
       'Human Handoff',

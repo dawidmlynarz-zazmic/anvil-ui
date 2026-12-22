@@ -11,12 +11,15 @@ import {
   ActivityIcon,
   ArrowRightIcon,
   CheckIcon,
+  CircleAlertIcon,
   CircleDashedIcon,
   Icon,
   ListChecksIcon,
   LoaderCircleIcon,
   PauseIcon,
   PlayIcon,
+  RotateCcwIcon,
+  SkipForwardIcon,
   SquareIcon,
   XIcon,
   ZapIcon,
@@ -39,8 +42,11 @@ import { Progress } from '@/components/ui/progress'
 //   paused: Resume (brand) · Stop · Wrap up now; complete: Run summary (ghost) · the review button (brand
 //   + arrow, `reviewLabel`).
 // The spinner keeps turning under reduced motion: it says “working”.
+// Run recovery (code ahead of Figma, 2026-12): `status` failed — destructive Badge and bar, a full-bleed
+// destructive `failedNote` (role alert, so the failure is announced), the failed step keeps its place,
+// and the footer offers Retry step (brand) · Skip step (ghost) · Wrap up now (what is done so far).
 
-type RunStatus = 'running' | 'paused' | 'complete'
+type RunStatus = 'running' | 'paused' | 'complete' | 'failed'
 type StepState = 'done' | 'running' | 'failed' | 'waiting'
 type TimelineStep = {
   id: string
@@ -58,8 +64,8 @@ const MARKER: Record<StepState, { icon: LucideIcon; tone: TimelineTone }> = {
   waiting: { icon: CircleDashedIcon, tone: 'neutral' },
 }
 
-const BADGE = { running: 'info', paused: 'warning', complete: 'success' } as const
-const BAR = { running: 'agent', paused: 'warning', complete: 'success' } as const
+const BADGE = { running: 'info', paused: 'warning', complete: 'success', failed: 'destructive' } as const
+const BAR = { running: 'agent', paused: 'warning', complete: 'success', failed: 'destructive' } as const
 
 function ProgressTimeline({
   status = 'running',
@@ -69,6 +75,7 @@ function ProgressTimeline({
   progress,
   summary,
   pausedNote,
+  failedNote,
   steps,
   onPause,
   onResume,
@@ -76,11 +83,13 @@ function ProgressTimeline({
   onWrapUp,
   onSummary,
   onReview,
+  onRetry,
+  onSkip,
   reviewLabel = 'Review outline',
   className,
   ...props
 }: Omit<React.ComponentProps<typeof TaskCard>, 'icon' | 'badge' | 'footer' | 'children'> & {
-  /** Figma state running · paused · complete. */
+  /** Figma state running · paused · complete; failed is run recovery (code ahead of Figma). */
   status?: RunStatus
   /** The elapsed time in the header Badge: “6m 12s”, “Paused · 6m 12s”, “Complete · 12m 33s”. */
   badge?: React.ReactNode
@@ -89,6 +98,8 @@ function ProgressTimeline({
   summary?: React.ReactNode
   /** The note when paused: “Paused by you at 14:09. Nothing is lost; resume any time.” */
   pausedNote?: React.ReactNode
+  /** What went wrong and what is kept: “Step 3 failed: 2 sources are behind a paywall. Steps 1–2 are kept.” */
+  failedNote?: React.ReactNode
   steps: TimelineStep[]
   onPause?: () => void
   onResume?: () => void
@@ -96,6 +107,10 @@ function ProgressTimeline({
   onWrapUp?: () => void
   onSummary?: () => void
   onReview?: () => void
+  /** failed: run the failed step again, keeping the steps already done. */
+  onRetry?: () => void
+  /** failed: go on without the failed step. */
+  onSkip?: () => void
   reviewLabel?: React.ReactNode
 }) {
   return (
@@ -123,6 +138,23 @@ function ProgressTimeline({
             <Button intent="brand" size="sm" onClick={onReview}>
               <Icon icon={ArrowRightIcon} />
               {reviewLabel}
+            </Button>
+          </ShellFooter>
+        ) : status === 'failed' ? (
+          <ShellFooter variant="card" align="between">
+            <div className="flex items-center gap-2">
+              <Button intent="brand" size="sm" onClick={onRetry}>
+                <Icon icon={RotateCcwIcon} />
+                Retry step
+              </Button>
+              <Button variant="ghost" intent="neutral" size="sm" onClick={onSkip}>
+                <Icon icon={SkipForwardIcon} />
+                Skip step
+              </Button>
+            </div>
+            <Button variant="outline" intent="neutral" size="sm" onClick={onWrapUp}>
+              <Icon icon={ZapIcon} />
+              Wrap up now
             </Button>
           </ShellFooter>
         ) : (
@@ -161,6 +193,12 @@ function ProgressTimeline({
         <Alert role="note" tone="warning" size="xs" shape="full-bleed" className="px-4">
           <Icon icon={PauseIcon} />
           <AlertDescription>{pausedNote}</AlertDescription>
+        </Alert>
+      )}
+      {status === 'failed' && failedNote && (
+        <Alert tone="destructive" size="xs" shape="full-bleed" className="px-4">
+          <Icon icon={CircleAlertIcon} />
+          <AlertDescription>{failedNote}</AlertDescription>
         </Alert>
       )}
       <Timeline className="px-4 pt-3" aria-label="Steps">
