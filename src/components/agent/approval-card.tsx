@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { TaskCard } from '@/components/agent/task-card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
 import {
   Icon,
   ShieldAlertIcon,
@@ -22,6 +23,9 @@ import {
 // executing --agent-subtle with pulse + progress · failed --danger-subtle · expired --muted).
 // Figma `state` → `status` (domain status, never an interaction state). Denied and expired dim
 // the details with --muted-foreground instead of Figma's 55% opacity (contrast).
+// Edit before run (code ahead of Figma, 2026-12): a field with `htmlFor` takes a bare control (Input,
+// Select, Textarea, size sm) and its label becomes a Label; `original` shows what the agent proposed
+// ("Was …") once the user changed it, so they approve the edited call knowingly.
 
 type ApprovalStatus = 'pending' | 'approved' | 'denied' | 'executing' | 'failed' | 'expired'
 
@@ -102,19 +106,52 @@ function ApprovalCard({
   )
 }
 
-/** One detail row: a 96px label and its value (Figma part / key value row, aligned). */
+/**
+ * One detail row: a 96px label and its value (Figma part / key value row, aligned). With `htmlFor` the
+ * value is a bare control the user can correct before approving, and `original` shows the agent's
+ * proposal under it once it changed.
+ */
 function ApprovalCardField({
   label,
+  htmlFor,
+  original,
   className,
   children,
   ...props
-}: React.ComponentProps<'div'> & { label: React.ReactNode }) {
+}: React.ComponentProps<'div'> & {
+  label: React.ReactNode
+  /** The id of the control in `children`: the row becomes an editable field. */
+  htmlFor?: string
+  /** The value the agent proposed; shown as “Was …” under an edited control. */
+  original?: React.ReactNode
+}) {
+  const labelClass = 'w-24 shrink-0 type-text-sm-normal text-muted-foreground'
   return (
-    <div data-slot="approval-card-field" className={cn('flex items-start gap-3', className)} {...props}>
-      <span className="w-24 shrink-0 type-text-sm-normal text-muted-foreground">{label}</span>
-      <span className="min-w-0 flex-1 type-text-sm-normal text-foreground group-data-[status=denied]/approval:text-muted-foreground group-data-[status=expired]/approval:text-muted-foreground">
+    <div
+      data-slot="approval-card-field"
+      data-edited={original != null ? '' : undefined}
+      className={cn('flex items-start gap-3', className)}
+      {...props}
+    >
+      {htmlFor ? (
+        <Label htmlFor={htmlFor} className={cn(labelClass, 'pt-1.5')}>
+          {label}
+        </Label>
+      ) : (
+        <span className={labelClass}>{label}</span>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1 type-text-sm-normal text-foreground group-data-[status=denied]/approval:text-muted-foreground group-data-[status=expired]/approval:text-muted-foreground">
         {children}
-      </span>
+        {original != null && (
+          <span
+            data-slot="approval-card-field-original"
+            id={htmlFor ? `${htmlFor}-original` : undefined}
+            className="type-text-xs-normal text-muted-foreground"
+          >
+            Was {original}
+          </span>
+        )}
+      </div>
     </div>
   )
 }
